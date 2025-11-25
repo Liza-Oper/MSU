@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base-N Calculator</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #b58b8b;
+      display: flex; justify-content: center; align-items: center;
+      height: 100vh;
+    }
+    .calculator {
+      display: flex;
+      background-color: #1c1c1c;
+      border-radius: 20px;
+      box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+      width: 700px; height: 600px; overflow: hidden;
+    }
+    .history {
+      width: 200px;
+      background-color: #111;
+      padding: 20px;
+      color: #fff;
+      font-size: 14px;
+      border-right: 1px solid #333;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .main {
+      flex: 1;
+      display: flex; flex-direction: column;
+      padding: 20px; color: white;
+    }
+    .display {
+      background-color: #1c1c1c;
+      color: #fff;
+      font-size: 24px;
+      padding: 10px;
+      border-bottom: 1px solid #333;
+    }
+    .unit-block {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 20px;
+    }
+    .unit-block input, .unit-block select {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .convert-btn {
+      margin-top: 30px;
+      padding: 15px;
+      font-size: 20px;
+      background-color: #2b2b2b;
+      border: none;
+      border-radius: 12px;
+      color: #f58e8e;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .convert-btn:hover {
+      background-color: #444;
+    }
+    #output {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="history">
+      <button class="convert-btn" id="back-btn">← К калькулятору</button>
+    </div>
+    <div class="main">
+      <div class="display" id="display">Base-N Calculator</div>
+
+      <div class="unit-block">
+        <input type="text" id="op1" placeholder="Число 1">
+        <select id="base1"></select>
+      </div>
+
+      <div class="unit-block">
+        <select id="operator">
+          <option value="+">+</option>
+          <option value="-">−</option>
+          <option value="*">×</option>
+          <option value="/">÷</option>
+        </select>
+      </div>
+
+      <div class="unit-block">
+        <input type="text" id="op2" placeholder="Число 2">
+        <select id="base2"></select>
+      </div>
+
+      <button class="convert-btn" id="calc-btn">Вычислить</button>
+      <div id="output"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1) Заполняем выпадающие списки основаниями от 2 до 36
+    const baseSel1 = document.getElementById('base1');
+    const baseSel2 = document.getElementById('base2');
+    for (let b = 2; b <= 36; b++) {
+      baseSel1.add(new Option(b, b));
+      baseSel2.add(new Option(b, b));
+    }
+    baseSel1.value = 10;
+    baseSel2.value = 10;
+
+    // 2) Кнопка «назад»
+    document.getElementById('back-btn')
+      .addEventListener('click', () => window.location.href = '/');
+
+    // 3) Обработчик вычисления
+    document.getElementById('calc-btn')
+      .addEventListener('click', () => {
+        const op1 = document.getElementById('op1').value.trim();
+        const op2 = document.getElementById('op2').value.trim();
+        const b1 = parseInt(baseSel1.value);
+        const b2 = parseInt(baseSel2.value);
+        const operator = document.getElementById('operator').value;
+
+        try {
+          const n1 = parseInt(op1, b1);
+          const n2 = parseInt(op2, b2);
+          if (isNaN(n1) || isNaN(n2)) throw new Error('Некорректное число или основание');
+          let res;
+          switch (operator) {
+            case '+': res = n1 + n2; break;
+            case '-': res = n1 - n2; break;
+            case '*': res = n1 * n2; break;
+            case '/':
+              if (n2 === 0) throw new Error('Деление на ноль');
+              res = Math.floor(n1 / n2);
+              break;
+          }
+          const resBase = res.toString(b2).toUpperCase();
+          document.getElementById('output').innerText =
+            `Десятичный: ${res}\nВ ${b2}-й: ${resBase}`;
+        } catch (e) {
+          document.getElementById('output').innerText = 'Ошибка: ' + e.message;
+        }
+      });
+  </script>
+</body>
+</html>

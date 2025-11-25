@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор IP адресов</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        h1 {
+            color: #bb86fc;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #bb86fc44;
+        }
+
+        label, input, select {
+            display: block;
+            width: 100%;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        input, select {
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 0.5rem;
+            color: white;
+        }
+
+        button {
+            background-color: #bb86fc;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .result {
+            margin-top: 2rem;
+            background-color: #2a2a2a;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .result p {
+            margin: 0.5rem 0;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор IP адресов</h1>
+        <form method="POST">
+            <label for="ip">IP адрес:</label>
+            <input type="text" name="ip" placeholder="например, 192.168.0.1" required>
+
+            <label for="mask">Маска подсети (префикс):</label>
+            <select name="mask" required>
+                {% for mask in masks %}
+                    <option value="{{ mask.prefix }}">{{ mask.display }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Вычислить</button>
+        </form>
+
+        {% if result %}
+            <div class="result">
+                {% if result.error %}
+                    <p class="error">{{ result.error }}</p>
+                {% else %}
+                    <p><strong>IP адрес:</strong> {{ result.ip }}</p>
+                    <p><strong>Префикс:</strong> {{ result.prefix }}</p>
+                    <p><strong>Маска подсети:</strong> {{ result.subnet_mask }}</p>
+                    <p><strong>Обратная маска:</strong> {{ result.wildcard_mask }}</p>
+                    <p><strong>Адрес сети:</strong> {{ result.network_address }}</p>
+                    <p><strong>Broadcast:</strong> {{ result.broadcast }}</p>
+                    <p><strong>Доступных адресов:</strong> {{ result.hosts_count }}</p>
+                    <p><strong>Рабочих адресов:</strong> {{ result.usable_hosts }}</p>
+                    <p><strong>Первый хост:</strong> {{ result.first_host }}</p>
+                    <p><strong>Последний хост:</strong> {{ result.last_host }}</p>
+                    <p><strong>Класс IP:</strong> {{ result.ip_class }}</p>
+                    <p><strong>Номер подсети:</strong> {{ result.subnet_number }}</p>
+                    <p><strong>Номер хоста:</strong> {{ result.host_number }}</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

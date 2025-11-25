@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Генератор магического квадрата</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: #f7f1f8;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            color: #3e3443;
+        }
+        .container {
+            background: #d2c2d7;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 90vw;
+            overflow: hidden;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            color: #3e3443;
+        }
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;  /* выравниваем все элементы по центру */
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        label {
+            flex: 1 1 150px;
+            display: flex;        /* теперь текст и инпут внутри выравниваются */
+            align-items: center;
+            gap: 5px;
+            font-size: 1rem;
+        }
+        input[type="number"],
+        button {
+            height: 42px;         /* единая высота */
+        }
+        input[type="number"] {
+            flex: 1;              /* инпут заполнит всё свободное место */
+            padding: 0 8px;       /* только горизонтальные отступы */
+            border: 1px solid #a797b8;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        button {
+            padding: 0 20px;      /* только горизонтальные отступы */
+            font-size: 1rem;
+            background: #b671f3;
+            color: #f7f1f8;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.15s ease;
+        }
+        button:hover {
+            background: #a15bd1;
+            transform: translateY(-1px);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        table {
+            border-collapse: collapse;
+            width: auto;
+            margin: 0 auto;
+        }
+        td {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ddd;
+            text-align: center;
+            font-size: 1rem;
+        }
+        .sum-cell {
+            background: #d686d5;
+            color: #3e3443;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Генератор магического квадрата</h1>
+        <form method="post">
+            <label>
+                Порядок (>=3):
+                <input type="number" name="order" min="3" value="{{ order }}" required>
+            </label>
+            <label>
+                Начальное значение:
+                <input type="number" name="start" value="{{ start }}" required>
+            </label>
+            <button type="submit">Сгенерировать</button>
+        </form>
+
+        {% if square %}
+        <div class="table-responsive">
+            <table>
+                <tr>
+                    <td class="sum-cell" colspan="{{ square|length + 2 }}">= {{ magic_sum }}</td>
+                </tr>
+                {% for row in square %}
+                <tr>
+                    <td class="sum-cell">= {{ magic_sum }}</td>
+                    {% for val in row %}
+                    <td>{{ val }}</td>
+                    {% endfor %}
+                    <td class="sum-cell">= {{ magic_sum }}</td>
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td class="sum-cell" colspan="{{ square|length + 2 }}">= {{ magic_sum }}</td>
+                </tr>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

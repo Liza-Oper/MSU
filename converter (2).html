@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Конвертер единиц</title>
+  <style>
+    /* Стили перенесены из index.html */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #b58b8b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .calculator {
+      display: flex;
+      background-color: #1c1c1c;
+      border-radius: 20px;
+      box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3);
+      width: 700px;
+      height: 600px;
+      overflow: hidden;
+    }
+    .history {
+      width: 200px;
+      background-color: #111;
+      padding: 20px;
+      color: #fff;
+      font-size: 14px;
+      overflow-y: auto;
+      border-right: 1px solid #333;
+    }
+    .history h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+    .category-item {
+      padding: 8px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+    }
+    .category-item:hover,
+    .category-item.active {
+      background-color: #333;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      color: white;
+    }
+    .display {
+      flex: 0 0 auto;
+      background-color: #1c1c1c;
+      color: #fff;
+      font-size: 24px;
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #333;
+    }
+    .unit-block, .tip-block {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .unit-block select,
+    .unit-block input,
+    .tip-block input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+    .unit-block span {
+      font-size: 20px;
+    }
+    .convert-btn {
+      margin-top: 30px;
+      padding: 15px;
+      font-size: 20px;
+      background-color: #2b2b2b;
+      border: none;
+      border-radius: 12px;
+      color: #f58e8e;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .convert-btn:hover {
+      background-color: #444;
+    }
+    #output {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="history">
+      <h4>Категории</h4>
+      <div id="categories">
+        <div class="category-item active" data-cat="length">Длина</div>
+        <div class="category-item" data-cat="area">Площадь</div>
+        <div class="category-item" data-cat="mass">Масса</div>
+        <div class="category-item" data-cat="volume">Объём</div>
+        <div class="category-item" data-cat="temperature">Температура</div>
+        <div class="category-item" data-cat="data">Данные</div>
+        <div class="category-item" data-cat="speed">Скорость</div>
+        <div class="category-item" data-cat="time">Время</div>
+        <div class="category-item" data-cat="tip">Чаевые</div>
+      </div>
+    </div>
+    <div class="main">
+        <button class="convert-btn" id="back-btn" style="margin-bottom: 10px;">
+      ← Назад
+    </button>
+      <div class="display" id="display">Выберите категорию</div>
+      <div class="unit-block" id="unit-block">
+        <input type="number" id="value" placeholder="Значение">
+        <select id="from_unit"></select>
+        <span>→</span>
+        <select id="to_unit"></select>
+      </div>
+      <div class="tip-block" id="tip-block" style="display:none;">
+        <input type="number" id="amount" placeholder="Сумма">
+        <input type="number" id="percent" placeholder="Процент">
+      </div>
+      <button class="convert-btn" id="do-convert">Конвертировать</button>
+      <div id="output"></div>
+    </div>
+  </div>
+
+  <script>
+      // возврат на главный калькулятор
+  document.getElementById('back-btn').addEventListener('click', () => {
+    window.location.href = '/';
+  });
+    // JS-словарь единиц (повторяет Python)
+    const units = {
+      length: ['mm','cm','m','km','inch','foot','yard','mile','nmi'],
+      area: ['mm2','cm2','m2','inch2','foot2','yard2','acre','are','hectare'],
+      mass: ['mg','g','kg','t','long_ton','short_t','lb','oz'],
+      volume: ['ml','l','m3','in3','fr3','gal'],
+      temperature: ['C','F','K'],
+      data: ['bit','byte','kb','kib','mb','mib','gb','gib','tb','tib'],
+      time: ['ms','s','min','h','day','week'],
+      speed: ['m/s','m/h','km/h','km/s','inch/s','inch/h','ft/s','ft/h','mile/s','mile/h','knot']
+    };
+
+    const catItems = document.querySelectorAll('.category-item');
+    const display = document.getElementById('display');
+    const unitBlock = document.getElementById('unit-block');
+    const tipBlock = document.getElementById('tip-block');
+    const fromSel = document.getElementById('from_unit');
+    const toSel = document.getElementById('to_unit');
+    const valueIn = document.getElementById('value');
+    const amountIn = document.getElementById('amount');
+    const percentIn = document.getElementById('percent');
+    const output = document.getElementById('output');
+
+    let currentCat = 'length';
+
+    function setActiveCategory(catEl) {
+      catItems.forEach(el => el.classList.remove('active'));
+      catEl.classList.add('active');
+      currentCat = catEl.dataset.cat;
+      display.innerText = catEl.innerText;
+
+      if (currentCat === 'tip') {
+        unitBlock.style.display = 'none';
+        tipBlock.style.display = 'flex';
+      } else {
+        tipBlock.style.display = 'none';
+        unitBlock.style.display = 'flex';
+        populateUnits(currentCat);
+      }
+      output.innerText = '';
+    }
+
+    function populateUnits(cat) {
+      fromSel.innerHTML = '';
+      toSel.innerHTML = '';
+      units[cat].forEach(u => {
+        fromSel.add(new Option(u, u));
+        toSel.add(new Option(u, u));
+      });
+      valueIn.value = '';
+    }
+
+    catItems.forEach(el => {
+      el.addEventListener('click', () => setActiveCategory(el));
+    });
+
+    // Инициализация
+    populateUnits(currentCat);
+
+    document.getElementById('do-convert').addEventListener('click', () => {
+      if (currentCat === 'tip') {
+        fetch('/tip', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ amount: amountIn.value, percent: percentIn.value })
+        }).then(r=>r.json()).then(json => {
+          if (json.tip!==undefined) output.innerText = `Чаевые: ${json.tip}`;
+          else output.innerText = 'Ошибка: '+json.error;
+        });
+      } else {
+        fetch('/convert', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ value: valueIn.value, from: fromSel.value, to: toSel.value })
+        }).then(r=>r.json()).then(json => {
+          if(json.converted!==undefined) output.innerText = `Результат: ${json.converted}`;
+          else output.innerText = 'Ошибка: '+json.error;
+        });
+      }
+    });
+  </script>
+</body>
+</html>
